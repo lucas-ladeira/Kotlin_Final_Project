@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TerraViva</string>
+    <string name="comments_hint">Commentaires (optionnel)</string>
+    <string name="cancel_text">Annuler</string>
+    <string name="save_text">Enregistrer</string>
+    <string name="planting_date_text">Date de plantation</string>
+    <string name="longitude_hint">Longitude</string>
+    <string name="latitude_hint">Latitude</string>
+    <string name="minimum_humidity_hint">Humidité minimale</string>
+    <string name="maximum_humidity_hint">Humidité maximale</string>
+    <string name="minimum_temperature_hint">Température minimale</string>
+    <string name="maximum_temperature_hint">Température maximale</string>
+    <string name="fruit_text">Fruit</string>
+    <string name="vegetable_text">Légume</string>
+    <string name="cereal_text">Céréale</string>
+    <string name="crop_name_hint">Nom de la culture</string>
+    <string name="crop_type_text">Type de culture</string>
+    <string name="crop_temperatures_text">Min°C / Max°C</string>
+    <string name="crop_humidities_text">Min% / Max%</string>
+    <string name="current_temperature_title">Température actuelle :</string>
+    <string name="current_humidity_title">Humidité actuelle :</string>
+    <string name="planting_date_title">Planté le : </string>
+    <string name="crop_address_title">Adresse : </string>
+    <string name="crop_type_title">Type :</string>
+    <string name="crop_temperatures_title">Température :</string>
+    <string name="crop_humidities_title">Humidité :</string>
+    <string name="planting_date_value">JJ/MM/AAAA</string>
+    <string name="crop_address_value">----</string>
+    <string name="unavailable_temperature">Capteur de température non disponible</string>
+    <string name="unavailable_humidity">Capteur d\'humidité non disponible</string>
+    <string name="temp_too_high">Température trop élevée pour </string>
+    <string name="temp_too_low">Température trop basse pour </string>
+    <string name="humidity_too_high">Humidité très élevée pour </string>
+    <string name="humidity_too_low">Humidité très basse pour </string>
+    <string name="unknown_type">Inconnu</string>
+</resources>

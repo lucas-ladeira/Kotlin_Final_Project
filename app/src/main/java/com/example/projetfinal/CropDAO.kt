@@ -13,7 +13,7 @@ class CropDAO(private val db: SQLiteDatabase) {
     fun insertCrop(crop: Crop): Long {
         val values = ContentValues().apply {
             put(CropDatabaseHelper.COLUMN_NAME, crop.name)
-            put(CropDatabaseHelper.COLUMN_TYPE, crop.type)
+            put(CropDatabaseHelper.COLUMN_TYPE, crop.type.code)
             put(CropDatabaseHelper.COLUMN_MIN_TEMPERATURE, crop.minTemperature)
             put(CropDatabaseHelper.COLUMN_MAX_TEMPERATURE, crop.maxTemperature)
             put(CropDatabaseHelper.COLUMN_MIN_HUMIDITY, crop.minHumidity)
@@ -35,7 +35,7 @@ class CropDAO(private val db: SQLiteDatabase) {
     fun updateCrop(crop: Crop): Int {
         val values = ContentValues().apply {
             put(CropDatabaseHelper.COLUMN_NAME, crop.name)
-            put(CropDatabaseHelper.COLUMN_TYPE, crop.type)
+            put(CropDatabaseHelper.COLUMN_TYPE, crop.type.code)
             put(CropDatabaseHelper.COLUMN_MIN_TEMPERATURE, crop.minTemperature)
             put(CropDatabaseHelper.COLUMN_MAX_TEMPERATURE, crop.maxTemperature)
             put(CropDatabaseHelper.COLUMN_MIN_HUMIDITY, crop.minHumidity)
@@ -92,7 +92,7 @@ class CropDAO(private val db: SQLiteDatabase) {
                 val crop = Crop(
                     id,
                     name,
-                    type,
+                    CropType.fromCode(type),
                     minTemperature,
                     maxTemperature,
                     minHumidity,
@@ -144,7 +144,7 @@ class CropDAO(private val db: SQLiteDatabase) {
             val crop = Crop(
                 id,
                 name,
-                type,
+                CropType.fromCode(type),
                 minTemperature,
                 maxTemperature,
                 minHumidity,

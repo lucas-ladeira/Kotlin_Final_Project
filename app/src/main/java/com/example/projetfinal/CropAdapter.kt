@@ -41,17 +41,17 @@ class CropAdapter(
         txtViewCropAddress.text = crop.address
 
         when (crop.type) {
-            "Cereal" -> {
+            CropType.CEREAL -> {
                 imageView.setImageResource(R.drawable.cereals)
                 txtViewCropType.text = context.getString(R.string.cereal_text)
             }
 
-            "Vegetable" -> {
+            CropType.VEGETABLE -> {
                 imageView.setImageResource(R.drawable.vegetables)
                 txtViewCropType.text = context.getString(R.string.vegetable_text)
             }
 
-            "Fruit" -> {
+            CropType.FRUIT -> {
                 imageView.setImageResource(R.drawable.fruits)
                 txtViewCropType.text = context.getString(R.string.fruit_text)
             }

@@ -1,10 +1,11 @@
 package com.example.projetfinal
 
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Bundle
 import android.widget.Button
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
     private lateinit var englishButton: Button
@@ -18,14 +19,22 @@ class MainActivity : AppCompatActivity() {
         frenchButton = findViewById(R.id.frenchButton)
 
         englishButton.setOnClickListener {
-            // TODO: Handle English button click
-            val intent = Intent(this, CropListActivity::class.java)
-            startActivity(intent)
+            setLocale("en")
         }
 
         frenchButton.setOnClickListener {
-            // TODO: Handle French button click
-            Toast.makeText(this, "Not implemented yet", Toast.LENGTH_SHORT).show()
+            setLocale("fr")
         }
+    }
+
+    private fun setLocale(languageCode: String) {
+        val locale = Locale(languageCode)
+        Locale.setDefault(locale)
+        val config = Configuration()
+        config.setLocale(locale)
+        resources.updateConfiguration(config, resources.displayMetrics)
+
+        val intent = Intent(this, CropListActivity::class.java)
+        startActivity(intent)
     }
 }

@@ -27,16 +27,16 @@ class CropDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_
         val createTableQuery="""
             CREATE TABLE $TABLE_CROPS (
                 $COLUMN_ID INTEGER PRIMARY KEY AUTOINCREMENT,
-                $COLUMN_NAME TEXT,
-                $COLUMN_TYPE TEXT,
-                $COLUMN_MIN_TEMPERATURE REAL,
-                $COLUMN_MAX_TEMPERATURE REAL,
-                $COLUMN_MIN_HUMIDITY REAL,
-                $COLUMN_MAX_HUMIDITY REAL,
-                $COLUMN_LATITUDE REAL,
-                $COLUMN_LONGITUDE REAL,
-                $COLUMN_DATE_CHOICE TEXT,
-                $COLUMN_ADDRESS TEXT,
+                $COLUMN_NAME TEXT NOT NULL,
+                $COLUMN_TYPE TEXT NOT NULL,
+                $COLUMN_MIN_TEMPERATURE REAL NOT NULL,
+                $COLUMN_MAX_TEMPERATURE REAL NOT NULL,
+                $COLUMN_MIN_HUMIDITY REAL NOT NULL,
+                $COLUMN_MAX_HUMIDITY REAL NOT NULL,
+                $COLUMN_LATITUDE REAL NOT NULL,
+                $COLUMN_LONGITUDE REAL NOT NULL,
+                $COLUMN_DATE_CHOICE TEXT NOT NULL,
+                $COLUMN_ADDRESS TEXT NOT NULL,
                 $COLUMN_COMMENTS TEXT
             )
         """.trimIndent()

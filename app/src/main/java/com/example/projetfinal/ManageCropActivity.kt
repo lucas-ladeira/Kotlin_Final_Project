@@ -74,9 +74,9 @@ class ManageCropActivity : AppCompatActivity() {
                 editTxtComments.setText(crop.comments)
                 editTxtPlantingDate.setText(crop.plantingDate)
                 when (crop.type) {
-                    "Cereal" -> rdGroupCropType.check(R.id.rdBtnCereal)
-                    "Vegetable" -> rdGroupCropType.check(R.id.rdBtnVegetable)
-                    "Fruit" -> rdGroupCropType.check(R.id.rdBtnFruit)
+                    CropType.CEREAL -> rdGroupCropType.check(R.id.rdBtnCereal)
+                    CropType.VEGETABLE -> rdGroupCropType.check(R.id.rdBtnVegetable)
+                    CropType.FRUIT -> rdGroupCropType.check(R.id.rdBtnFruit)
                 }
             }
         }
@@ -122,7 +122,7 @@ class ManageCropActivity : AppCompatActivity() {
             }
 
             getAddressFromCoordinates(latitude, longitude) { visibleAddress ->
-                val crop = Crop(cropId, name, type, minTemp, maxTemp, minHum, maxHum, latitude, longitude, plantingDate, visibleAddress, comments.toString())
+                val crop = Crop(cropId, name, CropType.fromCode(type), minTemp, maxTemp, minHum, maxHum, latitude, longitude, plantingDate, visibleAddress, comments.toString())
 
                 if (cropId == -1) {
                     cropDAO.insertCrop(crop)
