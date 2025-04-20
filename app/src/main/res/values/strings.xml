@@ -26,4 +26,6 @@
     <string name="crop_humidities_title">"Humidity: "</string>
     <string name="planting_date_value">DD/MM/YYYY</string>
     <string name="crop_address_value">----</string>
+    <string name="unavailable_temperature">Temperature sensor not available</string>
+    <string name="unavailable_humidity">Humidity sensor not available</string>
 </resources>

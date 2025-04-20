@@ -2,11 +2,15 @@ package com.example.projetfinal
 
 import android.app.DatePickerDialog
 import android.database.sqlite.SQLiteDatabase
+import android.location.Address
+import android.location.Geocoder
+import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.widget.Button
 import android.widget.EditText
 import android.widget.RadioGroup
-import android.widget.Toast
+import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -33,6 +37,7 @@ class ManageCropActivity : AppCompatActivity() {
     private lateinit var db: SQLiteDatabase
     private lateinit var cropDAO: CropDAO
 
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_manage_crop)
@@ -116,35 +121,58 @@ class ManageCropActivity : AppCompatActivity() {
                 else -> ""
             }
 
-            // TODO: GPS from latitude and longitude
+            getAddressFromCoordinates(latitude, longitude) { visibleAddress ->
+                val crop = Crop(cropId, name, type, minTemp, maxTemp, minHum, maxHum, latitude, longitude, plantingDate, visibleAddress, comments.toString())
 
-            val crop = Crop(
-                cropId,
-                name,
-                type,
-                minTemp,
-                maxTemp,
-                minHum,
-                maxHum,
-                latitude,
-                longitude,
-                plantingDate,
-                "",
-                comments.toString()
-            )
-            if (cropId == -1) {
-                cropDAO.insertCrop(crop)
-            } else {
-                cropDAO.updateCrop(crop)
+                if (cropId == -1) {
+                    cropDAO.insertCrop(crop)
+                } else {
+                    cropDAO.updateCrop(crop)
+                }
+
+                setResult(RESULT_OK)
+                finish()
             }
-
-            setResult(RESULT_OK)
-            finish()
         }
 
         btnCancel.setOnClickListener {
             setResult(RESULT_CANCELED)
             finish()
         }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    private fun getAddressFromCoordinates(latitude: Double, longitude: Double, callback: (String) -> Unit) {
+        val geocoder = Geocoder(this, Locale.getDefault())
+
+        geocoder.getFromLocation(latitude, longitude, 1, @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+        object : Geocoder.GeocodeListener {
+            override fun onGeocode(addresses: MutableList<Address>) {
+                if (addresses.isNotEmpty()) {
+                    // Récupérer la première adresse de la liste
+                    val address = addresses[0]
+                    // Extraire la première ligne de l'adresse (généralement l'adresse complète)
+                    val visibleAddress = address.getAddressLine(0) ?: "Adresse inconnue"
+                    // Retourner l'adresse visible via le callback
+                    callback(visibleAddress)
+                } else {
+                    // Aucune adresse trouvée, retourner un message par défaut
+                    callback("Unknown address")
+                }
+            }
+
+            /*
+             * Méthode appelée en cas d'erreur lors de la requête Geocoder.
+             * Elle reçoit un message d'erreur qui peut être utilisé pour le débogage.
+             */
+            override fun onError(errorMessage: String?) {
+                errorMessage?.let {
+                    // Enregistrer l'erreur dans les logs pour le débogage
+                    Log.e("Geocoder", "Error when retrieving address : $it")
+                }
+                // Retourner un message d'erreur via le callback
+                callback("Error when retrieving address")
+            }
+        })
     }
 }

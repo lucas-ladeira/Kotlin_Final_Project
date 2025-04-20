@@ -86,7 +86,7 @@ class CropListActivity : AppCompatActivity() {
         val humiditySensor = sensorManager.getDefaultSensor(Sensor.TYPE_RELATIVE_HUMIDITY)
 
         if (temperatureSensor == null) {
-            txtViewCurrentTemp.text = "Temperature sensor not available"
+            txtViewCurrentTemp.text = getString(R.string.unavailable_temperature)
         } else {
             sensorManager.registerListener(
                 object : SensorEventListener {
@@ -112,7 +112,7 @@ class CropListActivity : AppCompatActivity() {
         }
 
         if (humiditySensor == null) {
-            txtViewCurrentHum.text = "Humidity sensor not available"
+            txtViewCurrentHum.text = getString(R.string.unavailable_humidity)
         } else {
             sensorManager.registerListener(
                 object : SensorEventListener {
