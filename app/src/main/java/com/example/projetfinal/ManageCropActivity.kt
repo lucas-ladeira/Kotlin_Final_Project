@@ -114,15 +114,28 @@ class ManageCropActivity : AppCompatActivity() {
                     .isBlank()
             ) null else editTxtComments.text.toString()
 
-            val type = when (rdGroupCropType.checkedRadioButtonId) {
-                R.id.rdBtnCereal -> "Cereal"
-                R.id.rdBtnVegetable -> "Vegetable"
-                R.id.rdBtnFruit -> "Fruit"
-                else -> ""
+            val selectedType: CropType = when (rdGroupCropType.checkedRadioButtonId) {
+                R.id.rdBtnCereal -> CropType.CEREAL
+                R.id.rdBtnVegetable -> CropType.VEGETABLE
+                R.id.rdBtnFruit -> CropType.FRUIT
+                else -> CropType.CEREAL
             }
 
             getAddressFromCoordinates(latitude, longitude) { visibleAddress ->
-                val crop = Crop(cropId, name, CropType.fromCode(type), minTemp, maxTemp, minHum, maxHum, latitude, longitude, plantingDate, visibleAddress, comments.toString())
+                val crop = Crop(
+                    cropId,
+                    name,
+                    selectedType,
+                    minTemp,
+                    maxTemp,
+                    minHum,
+                    maxHum,
+                    latitude,
+                    longitude,
+                    plantingDate,
+                    visibleAddress,
+                    comments.toString()
+                )
 
                 if (cropId == -1) {
                     cropDAO.insertCrop(crop)
@@ -142,37 +155,42 @@ class ManageCropActivity : AppCompatActivity() {
     }
 
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-    private fun getAddressFromCoordinates(latitude: Double, longitude: Double, callback: (String) -> Unit) {
+    private fun getAddressFromCoordinates(
+        latitude: Double,
+        longitude: Double,
+        callback: (String) -> Unit
+    ) {
         val geocoder = Geocoder(this, Locale.getDefault())
 
-        geocoder.getFromLocation(latitude, longitude, 1, @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-        object : Geocoder.GeocodeListener {
-            override fun onGeocode(addresses: MutableList<Address>) {
-                if (addresses.isNotEmpty()) {
-                    // Récupérer la première adresse de la liste
-                    val address = addresses[0]
-                    // Extraire la première ligne de l'adresse (généralement l'adresse complète)
-                    val visibleAddress = address.getAddressLine(0) ?: "Adresse inconnue"
-                    // Retourner l'adresse visible via le callback
-                    callback(visibleAddress)
-                } else {
-                    // Aucune adresse trouvée, retourner un message par défaut
-                    callback("Unknown address")
+        geocoder.getFromLocation(
+            latitude, longitude, 1, @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+            object : Geocoder.GeocodeListener {
+                override fun onGeocode(addresses: MutableList<Address>) {
+                    if (addresses.isNotEmpty()) {
+                        // Récupérer la première adresse de la liste
+                        val address = addresses[0]
+                        // Extraire la première ligne de l'adresse (généralement l'adresse complète)
+                        val visibleAddress = address.getAddressLine(0) ?: "Adresse inconnue"
+                        // Retourner l'adresse visible via le callback
+                        callback(visibleAddress)
+                    } else {
+                        // Aucune adresse trouvée, retourner un message par défaut
+                        callback("Unknown address")
+                    }
                 }
-            }
 
-            /*
-             * Méthode appelée en cas d'erreur lors de la requête Geocoder.
-             * Elle reçoit un message d'erreur qui peut être utilisé pour le débogage.
-             */
-            override fun onError(errorMessage: String?) {
-                errorMessage?.let {
-                    // Enregistrer l'erreur dans les logs pour le débogage
-                    Log.e("Geocoder", "Error when retrieving address : $it")
+                /*
+                 * Méthode appelée en cas d'erreur lors de la requête Geocoder.
+                 * Elle reçoit un message d'erreur qui peut être utilisé pour le débogage.
+                 */
+                override fun onError(errorMessage: String?) {
+                    errorMessage?.let {
+                        // Enregistrer l'erreur dans les logs pour le débogage
+                        Log.e("Geocoder", "Error when retrieving address : $it")
+                    }
+                    // Retourner un message d'erreur via le callback
+                    callback("Error when retrieving address")
                 }
-                // Retourner un message d'erreur via le callback
-                callback("Error when retrieving address")
-            }
-        })
+            })
     }
 }
