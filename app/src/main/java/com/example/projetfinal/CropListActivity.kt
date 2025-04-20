@@ -2,11 +2,13 @@ package com.example.projetfinal
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.database.sqlite.SQLiteDatabase
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.os.Build
 import android.os.Bundle
 import android.widget.ListView
 import android.widget.TextView
@@ -28,6 +30,8 @@ class CropListActivity : AppCompatActivity() {
     private var currentTemperature: Double = 0.0
     private var currentHumidity: Double = 0.0
 
+    private lateinit var notificationHelper: NotificationHelper
+
     private val startForResult =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == RESULT_OK) {
@@ -42,6 +46,16 @@ class CropListActivity : AppCompatActivity() {
         dbHelper = CropDatabaseHelper(this)
         db = dbHelper.writableDatabase
         cropDAO = CropDAO(db)
+
+        notificationHelper = NotificationHelper(this)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
+                PackageManager.PERMISSION_GRANTED
+            ) {
+                requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1001)
+            }
+        }
 
         listViewCrops = findViewById(R.id.listViewCrops)
         adapter = CropAdapter(this, mutableListOf())
@@ -121,9 +135,10 @@ class CropListActivity : AppCompatActivity() {
                         if (event.sensor.type != Sensor.TYPE_RELATIVE_HUMIDITY) return
                         val humid = event.values[0].toDouble()
 
-                        if(humid in 0.0..100.0) {
+                        if (humid in 0.0..100.0) {
                             currentHumidity = humid
                             txtViewCurrentHum.text = "%.1f%%".format(currentHumidity)
+                            checkHumidityLimits()
                         }
                     }
 
@@ -145,10 +160,23 @@ class CropListActivity : AppCompatActivity() {
 
         for (crop in crops) {
             if (currentTemperature > crop.maxTemperature) {
-                /*notificationHelper.showTemperatureAlert(crop, true)*/
+                notificationHelper.showTemperatureAlert(crop, true)
             }
             if (currentTemperature < crop.minTemperature) {
-                /*notificationHelper.showTemperatureAlert(crop, false)*/
+                notificationHelper.showTemperatureAlert(crop, false)
+            }
+        }
+    }
+
+    private fun checkHumidityLimits() {
+        val crops = cropDAO.getAllCrops()
+
+        for (crop in crops) {
+            if (currentHumidity > crop.maxHumidity) {
+                notificationHelper.showHumidityAlert(crop, true)
+            }
+            if (currentHumidity < crop.minHumidity) {
+                notificationHelper.showHumidityAlert(crop, false)
             }
         }
     }

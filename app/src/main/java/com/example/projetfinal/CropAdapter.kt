@@ -57,7 +57,8 @@ class CropAdapter(
             }
 
             else -> {
-                Toast.makeText(context, "Unknown crop type", Toast.LENGTH_SHORT).show()
+                imageView.setImageResource(R.drawable.logo)
+                txtViewCropType.text = context.getString(R.string.unknown_type)
             }
         }
 

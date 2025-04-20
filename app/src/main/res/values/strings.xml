@@ -28,4 +28,9 @@
     <string name="crop_address_value">----</string>
     <string name="unavailable_temperature">Temperature sensor not available</string>
     <string name="unavailable_humidity">Humidity sensor not available</string>
+    <string name="temp_too_high">Temperature too high for </string>
+    <string name="temp_too_low">Temperature too low for </string>
+    <string name="humidity_too_high">Very high humidity for </string>
+    <string name="humidity_too_low">Very low humidity for </string>
+    <string name="unknown_type">Unknown</string>
 </resources>
