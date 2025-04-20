@@ -72,7 +72,7 @@
             android:textColor="@color/black" />
 
         <EditText
-            android:id="@+id/editTxtMaxHum"
+            android:id="@+id/editTxtMinHum"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_margin="5dp"
@@ -82,7 +82,7 @@
             android:textColor="@color/black" />
 
         <EditText
-            android:id="@+id/editTxtMinHum"
+            android:id="@+id/editTxtMaxHum"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_margin="5dp"
@@ -143,6 +143,7 @@
 
         <Button
             android:id="@+id/btnCancel"
+            android:backgroundTint="@color/red700"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="5dp"

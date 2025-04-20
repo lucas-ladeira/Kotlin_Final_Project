@@ -1,16 +1,18 @@
 package com.example.projetfinal
 
+import android.content.Context
 import android.content.Intent
 import android.database.sqlite.SQLiteDatabase
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.os.Bundle
 import android.widget.ListView
 import android.widget.TextView
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 
 class CropListActivity : AppCompatActivity() {
@@ -50,6 +52,9 @@ class CropListActivity : AppCompatActivity() {
         txtViewCurrentTemp = findViewById(R.id.txtViewCurrentTemperature)
         txtViewCurrentHum = findViewById(R.id.txtViewCurrentHumidity)
 
+        txtViewCurrentTemp.text = "-°C"
+        txtViewCurrentHum.text = "-%"
+
         listViewCrops.setOnItemClickListener { _, _, position, _ ->
             val crop = adapter.getItem(position)
             val intent = Intent(this, ManageCropActivity::class.java)
@@ -75,10 +80,76 @@ class CropListActivity : AppCompatActivity() {
             val intent = Intent(this, ManageCropActivity::class.java)
             startForResult.launch(intent)
         }
+
+        val sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        val temperatureSensor = sensorManager.getDefaultSensor(Sensor.TYPE_AMBIENT_TEMPERATURE)
+        val humiditySensor = sensorManager.getDefaultSensor(Sensor.TYPE_RELATIVE_HUMIDITY)
+
+        if (temperatureSensor == null) {
+            txtViewCurrentTemp.text = "Temperature sensor not available"
+        } else {
+            sensorManager.registerListener(
+                object : SensorEventListener {
+                    override fun onSensorChanged(event: SensorEvent?) {
+                        event ?: return
+                        if (event.sensor.type != Sensor.TYPE_AMBIENT_TEMPERATURE) return
+
+                        val temp = event.values[0].toDouble()
+
+                        // Filtre uniquement les lectures entre -273.1°C et +100°C
+                        if (temp in -273.1..100.0) {
+                            currentTemperature = temp
+                            txtViewCurrentTemp.text = "%.1f°C".format(currentTemperature)
+                            checkTemperatureLimits()
+                        }
+                    }
+
+                    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+                },
+                temperatureSensor,
+                SensorManager.SENSOR_DELAY_NORMAL
+            )
+        }
+
+        if (humiditySensor == null) {
+            txtViewCurrentHum.text = "Humidity sensor not available"
+        } else {
+            sensorManager.registerListener(
+                object : SensorEventListener {
+                    override fun onSensorChanged(event: SensorEvent?) {
+                        event ?: return
+                        if (event.sensor.type != Sensor.TYPE_RELATIVE_HUMIDITY) return
+                        val humid = event.values[0].toDouble()
+
+                        if(humid in 0.0..100.0) {
+                            currentHumidity = humid
+                            txtViewCurrentHum.text = "%.1f%%".format(currentHumidity)
+                        }
+                    }
+
+                    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+                },
+                humiditySensor,
+                SensorManager.SENSOR_DELAY_NORMAL
+            )
+        }
     }
 
     private fun refreshCrops() {
         val crops = cropDAO.getAllCrops()
         adapter.updateCrops(crops.toMutableList())
+    }
+
+    private fun checkTemperatureLimits() {
+        val crops = cropDAO.getAllCrops()
+
+        for (crop in crops) {
+            if (currentTemperature > crop.maxTemperature) {
+                /*notificationHelper.showTemperatureAlert(crop, true)*/
+            }
+            if (currentTemperature < crop.minTemperature) {
+                /*notificationHelper.showTemperatureAlert(crop, false)*/
+            }
+        }
     }
 }
