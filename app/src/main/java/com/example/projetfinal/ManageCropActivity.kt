@@ -16,7 +16,11 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
+/**
+ * Activité permettant à l'utilisateur d'ajouter ou de modifier une culture.
+ */
 class ManageCropActivity : AppCompatActivity() {
+    // Déclaration des champs de saisie
     private lateinit var editTxtCropName: EditText
     private lateinit var editTxtMaxTemp: EditText
     private lateinit var editTxtMinTemp: EditText
@@ -42,10 +46,12 @@ class ManageCropActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_manage_crop)
 
+        // Initialisation de la base de données
         dbHelper = CropDatabaseHelper(this)
         db = dbHelper.writableDatabase
         cropDAO = CropDAO(db)
 
+        // Liaison des composants UI
         editTxtCropName = findViewById(R.id.editTxtCropName)
         editTxtMaxTemp = findViewById(R.id.editTxtMaxTemp)
         editTxtMinTemp = findViewById(R.id.editTxtMinTemp)
@@ -59,11 +65,13 @@ class ManageCropActivity : AppCompatActivity() {
         btnSave = findViewById(R.id.btnSave)
         btnCancel = findViewById(R.id.btnCancel)
 
+        // Vérifie si l'on modifie une culture existante
         cropId = intent.getIntExtra("crop_id", -1)
 
         if (cropId != -1) {
             val crop = cropDAO.getCropById(cropId)
             if (crop != null) {
+                // Remplir les champs avec les données existantes
                 editTxtCropName.setText(crop.name)
                 editTxtMaxTemp.setText(crop.maxTemperature.toString())
                 editTxtMinTemp.setText(crop.minTemperature.toString())
@@ -81,6 +89,7 @@ class ManageCropActivity : AppCompatActivity() {
             }
         }
 
+        // Affiche le sélecteur de date lorsqu'on clique sur le champ date
         editTxtPlantingDate.setOnClickListener {
             val calendar = Calendar.getInstance()
             val datePicker = DatePickerDialog(
@@ -101,6 +110,7 @@ class ManageCropActivity : AppCompatActivity() {
             datePicker.show()
         }
 
+        // Sauvegarder les données entrées par l'utilisateur
         btnSave.setOnClickListener {
             val name = editTxtCropName.text.toString()
             val minTemp = editTxtMinTemp.text.toString().toDoubleOrNull() ?: 0.0
@@ -114,6 +124,7 @@ class ManageCropActivity : AppCompatActivity() {
                     .isBlank()
             ) null else editTxtComments.text.toString()
 
+            // Déterminer le type de culture sélectionné
             val selectedType: CropType = when (rdGroupCropType.checkedRadioButtonId) {
                 R.id.rdBtnCereal -> CropType.CEREAL
                 R.id.rdBtnVegetable -> CropType.VEGETABLE
@@ -121,6 +132,7 @@ class ManageCropActivity : AppCompatActivity() {
                 else -> CropType.CEREAL
             }
 
+            // Récupère l'adresse à partir des coordonnées GPS
             getAddressFromCoordinates(latitude, longitude) { visibleAddress ->
                 val crop = Crop(
                     cropId,
@@ -137,6 +149,7 @@ class ManageCropActivity : AppCompatActivity() {
                     comments.toString()
                 )
 
+                // Insère ou met à jour la culture dans la base de données
                 if (cropId == -1) {
                     cropDAO.insertCrop(crop)
                 } else {
@@ -148,12 +161,16 @@ class ManageCropActivity : AppCompatActivity() {
             }
         }
 
+        // Annuler l'action
         btnCancel.setOnClickListener {
             setResult(RESULT_CANCELED)
             finish()
         }
     }
 
+    /**
+     * Utilise le service Geocoder pour convertir les coordonnées GPS en adresse lisible.
+     */
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     private fun getAddressFromCoordinates(
         latitude: Double,

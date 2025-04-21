@@ -10,16 +10,22 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 
+/**
+ * Classe d'aide pour la gestion des notifications.
+ */
 class NotificationHelper(private val context: Context) {
+    // Constantes pour l'identification de la notification et du canal
     companion object {
         const val CHANNEL_ID = "alerts_channel"
         const val NOTIFICATION_ID = 1
     }
 
+    // Création du canal de notification
     init {
         createNotificationChannel()
     }
 
+    // Création du canal de notification
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val name = "Sensor alerts"
@@ -37,6 +43,7 @@ class NotificationHelper(private val context: Context) {
         }
     }
 
+    // Affichage d'une notification pour une température trop élevée ou trop basse
     @SuppressLint("MissingPermission")
     fun showTemperatureAlert(crop: Crop, isTooHigh: Boolean) {
         val intent = Intent(context, MainActivity::class.java).apply {
@@ -71,6 +78,7 @@ class NotificationHelper(private val context: Context) {
         }
     }
 
+    // Affichage d'une notification pour unehumidité trop élevée ou trop basse
     @SuppressLint("MissingPermission")
     fun showHumidityAlert(crop: Crop, isTooHigh: Boolean) {
         val intent = Intent(context, MainActivity::class.java).apply {

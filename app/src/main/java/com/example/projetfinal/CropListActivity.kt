@@ -17,6 +17,11 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 
+/**
+ * Activité principale affichant la liste des cultures.
+ * Elle intègre des capteurs pour surveiller la température et l'humidité,
+ * et permet d'ajouter, modifier ou supprimer des cultures.
+ */
 class CropListActivity : AppCompatActivity() {
     private lateinit var listViewCrops: ListView
     private lateinit var adapter: CropAdapter
@@ -27,11 +32,13 @@ class CropListActivity : AppCompatActivity() {
     private lateinit var txtViewCurrentTemp: TextView
     private lateinit var txtViewCurrentHum: TextView
 
+    // Variables pour stocker les valeurs actuelles des capteurs
     private var currentTemperature: Double = 0.0
     private var currentHumidity: Double = 0.0
 
     private lateinit var notificationHelper: NotificationHelper
 
+    // Permet de gérer le retour d'une activité (ajout ou modification d'une culture)
     private val startForResult =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == RESULT_OK) {
@@ -43,12 +50,14 @@ class CropListActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_crop_list)
 
+        // Initialisation de la base de données
         dbHelper = CropDatabaseHelper(this)
         db = dbHelper.writableDatabase
         cropDAO = CropDAO(db)
 
         notificationHelper = NotificationHelper(this)
 
+        // Demande de permission de notification pour Android 13+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
                 PackageManager.PERMISSION_GRANTED
@@ -57,6 +66,7 @@ class CropListActivity : AppCompatActivity() {
             }
         }
 
+        // Initialisation des éléments de l'interface
         listViewCrops = findViewById(R.id.listViewCrops)
         adapter = CropAdapter(this, mutableListOf())
         listViewCrops.adapter = adapter
@@ -69,6 +79,7 @@ class CropListActivity : AppCompatActivity() {
         txtViewCurrentTemp.text = "-°C"
         txtViewCurrentHum.text = "-%"
 
+        // Clic court : ouvrir une culture pour la modifier
         listViewCrops.setOnItemClickListener { _, _, position, _ ->
             val crop = adapter.getItem(position)
             val intent = Intent(this, ManageCropActivity::class.java)
@@ -76,6 +87,7 @@ class CropListActivity : AppCompatActivity() {
             startForResult.launch(intent)
         }
 
+        // Clic long : supprimer une culture après confirmation
         listViewCrops.setOnItemLongClickListener { _, _, position, _ ->
             val crop = adapter.getItem(position)
             AlertDialog.Builder(this)
@@ -90,15 +102,18 @@ class CropListActivity : AppCompatActivity() {
             true
         }
 
+        // Bouton flottant : ajouter une nouvelle culture
         addButton.setOnClickListener {
             val intent = Intent(this, ManageCropActivity::class.java)
             startForResult.launch(intent)
         }
 
+        // Gestion des capteurs : température et humidité
         val sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
         val temperatureSensor = sensorManager.getDefaultSensor(Sensor.TYPE_AMBIENT_TEMPERATURE)
         val humiditySensor = sensorManager.getDefaultSensor(Sensor.TYPE_RELATIVE_HUMIDITY)
 
+        // Température ambiante
         if (temperatureSensor == null) {
             txtViewCurrentTemp.text = getString(R.string.unavailable_temperature)
         } else {
@@ -110,7 +125,7 @@ class CropListActivity : AppCompatActivity() {
 
                         val temp = event.values[0].toDouble()
 
-                        // Filtre uniquement les lectures entre -273.1°C et +100°C
+                        // Filtrage des valeurs non réalistes
                         if (temp in -273.1..100.0) {
                             currentTemperature = temp
                             txtViewCurrentTemp.text = "%.1f°C".format(currentTemperature)
@@ -125,6 +140,7 @@ class CropListActivity : AppCompatActivity() {
             )
         }
 
+        // Humidité relative
         if (humiditySensor == null) {
             txtViewCurrentHum.text = getString(R.string.unavailable_humidity)
         } else {
@@ -150,11 +166,17 @@ class CropListActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Recharge la liste des cultures à partir de la base locale.
+     */
     private fun refreshCrops() {
         val crops = cropDAO.getAllCrops()
         adapter.updateCrops(crops.toMutableList())
     }
 
+    /**
+     * Vérifie si la température actuelle dépasse les limites des cultures.
+     */
     private fun checkTemperatureLimits() {
         val crops = cropDAO.getAllCrops()
 
@@ -168,6 +190,9 @@ class CropListActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Vérifie si l'humidité actuelle dépasse les limites des cultures.
+     */
     private fun checkHumidityLimits() {
         val crops = cropDAO.getAllCrops()
 
